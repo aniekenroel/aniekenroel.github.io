@@ -346,6 +346,13 @@
     form.querySelectorAll('.stap').forEach(function (s) { s.classList.toggle('actief', s.dataset.stap === id); });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+  function wacht(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function nieuweCode() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+      var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+    });
+  }
   function huidige() { return form.querySelector('.stap.actief'); }
 
   function volgendeStap(id) {
@@ -377,23 +384,38 @@
       var melding = stap.querySelector('.melding');
       form.querySelectorAll('[data-actie="verzenden"]').forEach(function (b) { b.disabled = true; b.textContent = 'Bezig met verzenden…'; });
       melding.textContent = '';
+      if (!BOOT.code) BOOT.code = nieuweCode();
+      var gegevens = verzamel();
+      var gelukt = function () {
+        document.getElementById('bewerklink').href = location.origin + location.pathname + '?bewerk=' + BOOT.code;
+        toon('klaar');
+      };
       var mislukt = function () {
         form.querySelectorAll('[data-actie="verzenden"]').forEach(function (b) { b.disabled = false; b.textContent = 'Verzenden'; });
         melding.textContent = 'Het versturen is niet gelukt. Probeer het nog eens, of mail naar bruiloftroelenaniek@gmail.com.';
       };
+      // Controle achteraf: staat het antwoord met deze code in de lijst?
+      var bevestig = function (poging) {
+        return wacht(poging ? 1500 : 0)
+          .then(function () { return fetch(API + '?api=antwoord&bewerk=' + encodeURIComponent(BOOT.code) + '&t=' + Date.now(), { credentials: 'omit', cache: 'no-store' }); })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            var a = d && d.antwoord;
+            if (a && String(a.naam).trim() === gegevens.naam && String(a.email).trim() === gegevens.email && a.komt === gegevens.komt) return true;
+            if (poging < 3) return bevestig(poging + 1);
+            return false;
+          })
+          .catch(function () { return poging < 3 ? bevestig(poging + 1) : false; });
+      };
       fetch(API, {
         method: 'POST', credentials: 'omit',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ antwoord: verzamel(), basis: location.origin + location.pathname })
+        body: JSON.stringify({ antwoord: gegevens, basis: location.origin + location.pathname })
       })
         .then(function (r) { return r.json(); })
-        .then(function (res) {
-          if (!res || !res.ok) { mislukt(); return; }
-          document.getElementById('bewerklink').href = res.link;
-          BOOT.code = (res.link.split('bewerk=')[1] || '');
-          toon('klaar');
-        })
-        .catch(mislukt);
+        .then(function (res) { return res && res.ok ? true : bevestig(0); })
+        .catch(function () { return bevestig(0); })
+        .then(function (ok) { if (ok) gelukt(); else mislukt(); });
     }
   });
 
