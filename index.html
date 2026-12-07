@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aniek en Roel gaan trouwen!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Karla:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Kleuren uit het Canva-ontwerp met de ringen (DAHc8VOUzLQ) */
+    --achtergrond: #E6E8DC; --salie: #5F6853; --salie-donker: #4B5341; --ring: #828A69; --lijn: #B3B9A3; --fout: #8E4A33;
+    --eikengroen: var(--salie); --weidegroen: var(--lijn); --linnen: var(--achtergrond); --avondgroen: var(--salie-donker);
+    --zomeroker: #D9A441; /* goudgeel ruitje */ --baksteen: var(--fout);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--linnen); }
+  body {
+    font-family: 'Karla', system-ui, sans-serif; font-size: 16.5px; line-height: 1.6;
+    color: var(--avondgroen); -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 48px 24px 72px; }
+
+  header { text-align: center; margin-bottom: 28px; }
+  .ringen { display: block; width: 170px; max-width: 45%; height: auto; margin: 0 auto 44px; }
+  h1, h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; color: var(--eikengroen); }
+  h1 { font-size: 46px; line-height: 1.1; margin: 0; }
+  h2 { font-size: 34px; line-height: 1.15; margin: 0 0 8px; text-align: center; }
+  .datum {
+    font-family: 'Cormorant Garamond', Georgia, serif; font-size: 20px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--eikengroen); opacity: .8; margin-top: 10px;
+  }
+  .sier { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 22px auto 0; }
+  .sier::before, .sier::after { content: ''; height: 1px; width: 70px; background: #A9BE8A; }
+  .sier span { width: 7px; height: 7px; transform: rotate(45deg); background: var(--zomeroker); }
+
+  .intro p { margin: 0 0 16px; }
+  .intro h3 {
+    font-family: 'Cormorant Garamond', Georgia, serif; font-size: 25px; font-weight: 600;
+    color: var(--eikengroen); margin: 30px 0 6px;
+  }
+  .intro .plek { font-style: italic; margin: 14px 0 4px; }
+  .intro ul { margin: 0 0 12px; padding-left: 22px; }
+  .intro li { margin-bottom: 4px; }
+  .intro li::marker { color: var(--weidegroen); }
+  a { color: var(--eikengroen); text-decoration-color: var(--weidegroen); text-underline-offset: 3px; }
+  a:hover { color: var(--baksteen); }
+  .ondertekening { margin-top: 22px; }
+
+  .sectie-omschrijving { text-align: center; margin: 0 auto 8px; max-width: 520px; }
+  .verplicht-uitleg { font-size: 14px; color: var(--ring); margin: 30px 0 0; }
+
+  .vraag { padding: 26px 0; border-bottom: 1px solid rgba(95,104,83,.55); }
+  .vraag:first-of-type { border-top: 1px solid rgba(95,104,83,.55); }
+  /* Vragen met een antwoordregel: geen extra scheidingslijn onder de vraag */
+  .vraag:has(> input[type=text], > input[type=email], > input[type=tel]) { border-bottom: 0; }
+  .vraag > label.titel, .vraag > .titel {
+    display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 23px;
+    font-weight: 600; color: var(--eikengroen); line-height: 1.25;
+  }
+  .ster { color: var(--ring); margin-left: 3px; }
+  .hulp { font-size: 14.5px; opacity: .75; margin-top: 2px; }
+  .vraag.fout { border-left: 3px solid var(--baksteen); padding-left: 16px; margin-left: -19px; }
+  .foutmelding { display: none; color: var(--baksteen); font-size: 14.5px; margin-top: 10px; }
+  .vraag.fout .foutmelding { display: block; }
+
+  input[type=text], input[type=email], input[type=tel], textarea {
+    width: 100%; margin-top: 12px; padding: 8px 2px; font: inherit; color: var(--avondgroen);
+    background: transparent; border: 0; border-bottom: 1.5px solid var(--weidegroen); border-radius: 0;
+    transition: border-color .2s;
+  }
+  textarea { min-height: 84px; resize: vertical; border: 1.5px solid var(--weidegroen); border-radius: 6px; padding: 10px 12px; }
+  input:focus, textarea:focus { outline: none; border-color: var(--eikengroen); }
+
+  .opties { margin-top: 12px; display: grid; gap: 4px; }
+  .optie { display: flex; align-items: flex-start; gap: 12px; padding: 7px 0; cursor: pointer; }
+  .optie input { position: absolute; opacity: 0; pointer-events: none; }
+  .optie .bol {
+    flex: 0 0 20px; height: 20px; margin-top: 2px; border: 1.5px solid var(--eikengroen);
+    border-radius: 50%; display: grid; place-items: center; background: transparent; transition: background .15s;
+  }
+  .optie.vink .bol { border-radius: 4px; }
+  .optie .bol::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--eikengroen); transform: scale(0); transition: transform .15s; }
+  .optie.vink .bol::after { width: 11px; height: 6px; border-radius: 0; background: none; border: solid var(--linnen); border-width: 0 0 2px 2px; transform: rotate(-45deg) scale(0); margin-top: -3px; }
+  .optie input:checked + .bol::after { transform: scale(1); }
+  .optie.vink input:checked + .bol { background: var(--eikengroen); }
+  .optie.vink input:checked + .bol::after { transform: rotate(-45deg) scale(1); }
+  .optie input:focus-visible + .bol { box-shadow: 0 0 0 3px rgba(95,104,83,.3); }
+  .optie .anders-veld { flex: 1; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .optie .anders-veld input { margin-top: 0; flex: 1; min-width: 160px; position: static; opacity: 1; pointer-events: auto; padding: 2px; }
+  .wissen { display: none; margin-top: 6px; background: none; border: 0; padding: 0; font: inherit; font-size: 14px; color: var(--eikengroen); text-decoration: underline; text-decoration-color: var(--weidegroen); cursor: pointer; }
+  .wissen.zichtbaar { display: inline-block; }
+
+  .knoppen { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 34px; }
+  button.knop {
+    font-family: 'Karla', sans-serif; font-size: 16px; font-weight: 600; letter-spacing: .03em;
+    padding: 13px 30px; border-radius: 999px; cursor: pointer; transition: background .2s, color .2s;
+    border: 1.5px solid var(--eikengroen);
+  }
+  .knop.hoofd { background: var(--eikengroen); color: var(--linnen); margin-left: auto; }
+  .knop.hoofd:hover { background: var(--avondgroen); border-color: var(--avondgroen); }
+  .knop.terug { background: transparent; color: var(--eikengroen); }
+  .knop.terug:hover { background: rgba(95,104,83,.25); }
+  .knop:disabled { opacity: .6; cursor: wait; }
+  .voortgang { text-align: center; font-size: 13.5px; letter-spacing: .08em; text-transform: uppercase; opacity: .6; margin-bottom: 18px; }
+
+  .stap { display: none; animation: in .35s ease; }
+  .stap.actief { display: block; }
+  @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .bedankt { text-align: center; }
+  .bedankt p { margin: 14px auto; max-width: 500px; }
+  .bewerklink { display: inline-block; margin-top: 10px; padding: 12px 22px; border: 1.5px solid var(--weidegroen); border-radius: 999px; text-decoration: none; }
+  .melding { color: var(--baksteen); text-align: center; margin-top: 16px; min-height: 1em; }
+
+  @media (max-width: 520px) {
+    .wrap { padding: 34px 18px 56px; }
+    h1 { font-size: 38px; } h2 { font-size: 29px; }
+    .vraag > label.titel, .vraag > .titel { font-size: 21px; }
+    .vraag.fout { margin-left: -13px; padding-left: 10px; }
+    button.knop { padding: 12px 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="ringen" id="ringen" alt="Twee trouwringen" style="aspect-ratio:400/209;opacity:0;transition:opacity .4s">
+    <h1>Aniek en Roel gaan trouwen!</h1>
+    <div class="sier"><span></span></div>
+  </header>
+
+  <form id="rsvp" novalidate autocomplete="on">
+
+    <!-- Sectie 1 -->
+    <section class="stap actief" data-stap="1">
+      <div class="intro">
+        <p>Lieve genodigde,</p>
+        <p>Op zaterdag 21 augustus 2027 gaan Aniek en Roel trouwen! Hopelijk kan je erbij zijn. De bruiloft vindt plaats aan de Heidedijk 5a in Aalten. De ceremonie begint om 13:30 uur en het feest duurt tot 1:00 uur.</p>
+        <p><b>Laat je ons vóór 1 maart 2027 weten of je komt?</b> We vragen aan elke genodigde afzonderlijk om het formulier in te vullen. De accommodaties moeten wel al eerder geboekt worden, als je gebruik wil maken van de opties die wij hebben gereserveerd.</p>
+        <p>We vragen je om zonder kinderen te komen.</p>
+
+        <h3>Overnachten</h3>
+        <p>Wil je na het feest in de buurt blijven slapen? We hebben voor onze gasten een optie geregeld op twee plekken. Je kan dan zelf bij hun boeken en betalen.</p>
+        <p class="plek">Hotel <a href="https://www.heerlyckheid.com/" target="_blank" rel="noopener">De Heerlyckheid</a> in Bredevoort</p>
+        <ul>
+          <li>Op 5 - 10 minuten fietsen</li>
+          <li>Hier hebben we opties op 14 kamers, € 179 per kamer per nacht, inclusief ontbijt. Uitchecken is om 11:00.</li>
+          <li>Boek onder vermelding van "Bruiloft Roel &amp; Aniek", vóór 14 januari 2027, via <a href="mailto:reserveringen@heerlyckheid.com">reserveringen@heerlyckheid.com</a> of 0543 45 21 51</li>
+        </ul>
+        <p class="plek">Vakantiepark De Twee Bruggen in Winterswijk</p>
+        <ul>
+          <li>10 minuten fietsen. Je kan hier ook fietsen huren om naar de Heidedijk te fietsen!</li>
+          <li>We hebben opties op zeven <a href="https://www.detweebruggen.nl/accommodaties/chalets/veranda-4-persoons/" target="_blank" rel="noopener">4-persoonshuisjes</a> (€ 768 per huisje) en twee <a href="https://www.detweebruggen.nl/accommodaties/chalets/veranda-6-persoons/" target="_blank" rel="noopener">6-persoonshuisjes</a> (€ 870 per huisje), van vrijdag 20 augustus (inchecken vanaf 16:00) tot maandag 23 augustus (uitchecken om 10:00). Toeristenbelasting is € 1,85 per persoon per nacht. Lakens en eindschoonmaak zijn inbegrepen; handdoeken en een keukenpakket kun je bijboeken voor € 5 per pakket. De slagboom van het park is open tot 23:00.</li>
+          <li>We hebben voor de zekerheid van vrijdag tot en met maandag de opties genomen (vroege check in en late check out was niet mogelijk). Wil jij met je groepje korter blijven, laat het ze dan weten. Boek onder vermelding van "Roel Raterink" via <a href="mailto:info@detweebruggen.nl">info@detweebruggen.nl</a>, vóór 26 december 2026.</li>
+        </ul>
+
+        <h3>Dresscode</h3>
+        <p><i>Tenue de ville</i>. Denk aan een pak, een jurk of een mooie set.</p>
+
+        <h3>Vragen?</h3>
+        <p>Mail naar <a href="mailto:bruiloftroelenaniek@gmail.com">bruiloftroelenaniek@gmail.com</a>.</p>
+        <p>Wil je iets met mij als ceremoniemeester bespreken, zonder dat Aniek en Roel het weten, mail dan met CEREMONIEMEESTER in de onderwerpregel.</p>
+        <p class="ondertekening">Liefs, ook namens Aniek en Roel,<br><br>Carla Lekkerkerker<br>Ceremoniemeester</p>
+      </div>
+
+      <div class="sier" style="margin:40px auto 8px"><span></span></div>
+
+      <p class="verplicht-uitleg">* Geeft verplichte vraag aan</p>
+
+      <div class="vraag" data-verplicht="tekst" data-veld="naam">
+        <label class="titel" for="naam">Wat is je naam?<span class="ster">*</span></label>
+        <div class="hulp">Voor- en achternaam</div>
+        <input type="text" id="naam" name="naam" autocomplete="name" placeholder="Jouw antwoord">
+        <div class="foutmelding">Dit is een verplichte vraag</div>
+      </div>
+      <div class="vraag" data-verplicht="tekst" data-veld="email">
+        <label class="titel" for="email">Wat is je e-mailadres?<span class="ster">*</span></label>
+        <input type="email" id="email" name="email" autocomplete="email" placeholder="Jouw antwoord">
+        <div class="foutmelding">Dit is een verplichte vraag</div>
+      </div>
+      <div class="vraag">
+        <label class="titel" for="telefoon">Wat is je telefoonnummer?</label>
+        <input type="tel" id="telefoon" name="telefoon" autocomplete="tel" placeholder="Jouw antwoord">
+      </div>
+      <div class="vraag" data-verplicht="keuze" data-veld="komt">
+        <div class="titel" id="komt-t">Kom je naar onze bruiloft?<span class="ster">*</span></div>
+        <div class="opties" role="radiogroup" aria-labelledby="komt-t" data-keuzes="komt" data-type="radio"></div>
+        <div class="foutmelding">Dit is een verplichte vraag</div>
+      </div>
+
+      <div class="knoppen"><button type="button" class="knop hoofd" data-actie="volgende">Volgende</button></div>
+    </section>
+
+    <!-- Sectie 2 -->
+    <section class="stap" data-stap="2">
+      <h2>Leuk dat je komt!</h2>
+      <div class="sier" style="margin-bottom:26px"><span></span></div>
+
+      <div class="vraag" data-verplicht="dieet" data-veld="dieet">
+        <div class="titel" id="dieet-t">Heb je dieetwensen of allergieën?<span class="ster">*</span></div>
+        <div class="opties" aria-labelledby="dieet-t" data-keuzes="dieet" data-type="checkbox"></div>
+        <label class="optie vink">
+          <input type="checkbox" id="dieetAndersAan"><span class="bol"></span>
+          <span class="anders-veld">Anders: <input type="text" id="dieetAnders" aria-label="Anders, namelijk"></span>
+        </label>
+        <div class="foutmelding">Dit is een verplichte vraag</div>
+      </div>
+      <div class="vraag">
+        <label class="titel" for="dieetToelichting">Toelichting dieetwensen</label>
+        <textarea id="dieetToelichting" placeholder="Jouw antwoord"></textarea>
+      </div>
+      <div class="vraag">
+        <div class="titel" id="parkeren-t">Heb je een parkeerplek nodig aan de Heidedijk?</div>
+        <div class="opties" role="radiogroup" aria-labelledby="parkeren-t" data-keuzes="parkeren" data-type="radio"></div>
+        <button type="button" class="wissen" data-wis="parkeren">Selectie wissen</button>
+      </div>
+      <div class="vraag">
+        <label class="titel" for="dj">Welk nummer mag de DJ zeker niet vergeten?</label>
+        <input type="text" id="dj" placeholder="Jouw antwoord">
+      </div>
+      <div class="vraag">
+        <label class="titel" for="berichtJa">Wil je ons nog iets laten weten?</label>
+        <textarea id="berichtJa" placeholder="Jouw antwoord"></textarea>
+      </div>
+
+      <div class="knoppen">
+        <button type="button" class="knop terug" data-actie="terug">Terug</button>
+        <button type="button" class="knop hoofd" data-actie="volgende">Volgende</button>
+      </div>
+    </section>
+
+    <!-- Sectie 3 -->
+    <section class="stap" data-stap="3">
+      <h2>Overnachten</h2>
+      <p class="sectie-omschrijving">De informatie over De Heerlyckheid en De Twee Bruggen staat bovenaan dit formulier. Laat je weten waar je slaapt? Als je in één van deze twee accommodaties slaapt, kunnen we vervoer regelen.</p>
+      <div class="sier" style="margin-bottom:26px"><span></span></div>
+
+      <div class="vraag" data-verplicht="keuze" data-veld="overnachten">
+        <div class="titel" id="overnachten-t">Ga je in de buurt overnachten?<span class="ster">*</span></div>
+        <div class="opties" role="radiogroup" aria-labelledby="overnachten-t" data-keuzes="overnachten" data-type="radio"></div>
+        <div class="foutmelding">Dit is een verplichte vraag</div>
+      </div>
+      <div class="vraag">
+        <div class="titel" id="vervoer-t">Als je in een van de twee genoemde accommodaties verblijft - wil je na het feest gebruikmaken van vervoer naar je overnachting?</div>
+        <div class="opties" role="radiogroup" aria-labelledby="vervoer-t" data-keuzes="vervoer" data-type="radio"></div>
+        <button type="button" class="wissen" data-wis="vervoer">Selectie wissen</button>
+      </div>
+
+      <div class="knoppen">
+        <button type="button" class="knop terug" data-actie="terug">Terug</button>
+        <button type="button" class="knop hoofd" data-actie="verzenden">Verzenden</button>
+      </div>
+      <div class="melding" aria-live="polite"></div>
+    </section>
+
+    <!-- Sectie 4 -->
+    <section class="stap" data-stap="4">
+      <h2>Jammer dat je er niet bij kunt zijn, volgende keer beter ;)</h2>
+      <div class="sier" style="margin-bottom:26px"><span></span></div>
+
+      <div class="vraag">
+        <label class="titel" for="berichtNee">Wil je ons nog iets laten weten?</label>
+        <textarea id="berichtNee" placeholder="Jouw antwoord"></textarea>
+      </div>
+
+      <div class="knoppen">
+        <button type="button" class="knop terug" data-actie="terug">Terug</button>
+        <button type="button" class="knop hoofd" data-actie="verzenden">Verzenden</button>
+      </div>
+      <div class="melding" aria-live="polite"></div>
+    </section>
+
+    <!-- Bevestiging -->
+    <section class="stap bedankt" data-stap="klaar">
+      <h2>Aniek en Roel gaan trouwen!</h2>
+      <div class="sier"><span></span></div>
+      <p>Dank je wel! We hebben je antwoord ontvangen. Je kunt je antwoord later nog aanpassen via de link in dit scherm. Ga je overnachten? Vergeet dan niet zelf te boeken vóór de deadline.</p>
+      <a class="bewerklink" id="bewerklink" href="#">Je antwoord aanpassen</a>
+    </section>
+  </form>
+</div>
+
+<script>
+  var API = 'https://script.google.com/macros/s/AKfycbz6cPYZZ9L2PLxEkdTzI1iGoTg-MCmS303tM9jTXM_U5VgeUOXVjJOUsdm1ObJJ87-lwA/exec';
+  var BOOT = { opties: {"komt": ["Ja, ik kom graag!", "Helaas, ik kan er niet bij zijn"], "dieet": ["Nee, geen", "Vegetarisch", "Veganistisch", "Glutenvrij", "Lactosevrij", "Notenallergie"], "parkeren": ["Ja", "Nee", "Ik rijd mee met iemand anders, dus diegene wel maar ik niet :)", "Weet ik nog niet"], "overnachten": ["Ja, in Hotel De Heerlyckheid", "Ja, op vakantiepark De Twee Bruggen", "Ja, ergens anders", "Nee, ik ga na het feest naar huis", "Weet ik nog niet"], "vervoer": ["Ja", "Nee / niet van toepassing", "Weet ik nog niet"]}, antwoord: null, code: '' };
+  var JA = BOOT.opties.komt[0];
+  var form = document.getElementById('rsvp');
+  var historie = ['1'];
+
+  // Opties opbouwen
+  document.querySelectorAll('[data-keuzes]').forEach(function (box) {
+    var naam = box.dataset.keuzes, type = box.dataset.type;
+    BOOT.opties[naam].forEach(function (tekst, i) {
+      var l = document.createElement('label');
+      l.className = 'optie' + (type === 'checkbox' ? ' vink' : '');
+      var inp = document.createElement('input');
+      inp.type = type; inp.name = naam; inp.value = tekst; inp.id = naam + '-' + i;
+      var bol = document.createElement('span'); bol.className = 'bol';
+      var t = document.createElement('span'); t.textContent = tekst;
+      l.appendChild(inp); l.appendChild(bol); l.appendChild(t);
+      box.appendChild(l);
+    });
+  });
+
+  // Selectie wissen (optionele keuzevragen)
+  function wisZichtbaar(naam) {
+    var knop = form.querySelector('[data-wis="' + naam + '"]');
+    if (knop) knop.classList.toggle('zichtbaar', !!form.querySelector('input[name="' + naam + '"]:checked'));
+  }
+  form.addEventListener('change', function (e) {
+    if (e.target.name) wisZichtbaar(e.target.name);
+    var v = e.target.closest('.vraag'); if (v) v.classList.remove('fout');
+  });
+  form.addEventListener('input', function (e) {
+    var v = e.target.closest('.vraag'); if (v) v.classList.remove('fout');
+    if (e.target.id === 'dieetAnders') document.getElementById('dieetAndersAan').checked = !!e.target.value.trim();
+  });
+  form.querySelectorAll('[data-wis]').forEach(function (k) {
+    k.addEventListener('click', function () {
+      form.querySelectorAll('input[name="' + k.dataset.wis + '"]').forEach(function (i) { i.checked = false; });
+      wisZichtbaar(k.dataset.wis);
+    });
+  });
+
+  function waarde(naam) { var c = form.querySelector('input[name="' + naam + '"]:checked'); return c ? c.value : ''; }
+  function veld(id) { return document.getElementById(id).value.trim(); }
+
+  function controleer(stap) {
+    var ok = true, eerste = null;
+    stap.querySelectorAll('.vraag[data-verplicht]').forEach(function (v) {
+      var soort = v.dataset.verplicht, naam = v.dataset.veld, goed;
+      if (soort === 'tekst') goed = !!veld(naam);
+      else if (soort === 'keuze') goed = !!waarde(naam);
+      else if (soort === 'dieet') goed = !!form.querySelector('input[name="dieet"]:checked') ||
+        (document.getElementById('dieetAndersAan').checked && !!veld('dieetAnders'));
+      v.classList.toggle('fout', !goed);
+      if (!goed) { ok = false; eerste = eerste || v; }
+    });
+    if (eerste) eerste.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return ok;
+  }
+
+  function toon(id) {
+    form.querySelectorAll('.stap').forEach(function (s) { s.classList.toggle('actief', s.dataset.stap === id); });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function huidige() { return form.querySelector('.stap.actief'); }
+
+  function volgendeStap(id) {
+    if (id === '1') return waarde('komt') === JA ? '2' : '4';
+    if (id === '2') return '3';
+    return null;
+  }
+
+  function verzamel() {
+    var ja = waarde('komt') === JA;
+    return {
+      code: BOOT.code,
+      naam: veld('naam'), email: veld('email'), telefoon: veld('telefoon'), komt: waarde('komt'),
+      dieet: ja ? Array.prototype.map.call(form.querySelectorAll('input[name="dieet"]:checked'), function (i) { return i.value; }) : [],
+      dieetAndersAan: document.getElementById('dieetAndersAan').checked, dieetAnders: veld('dieetAnders'),
+      dieetToelichting: veld('dieetToelichting'), parkeren: waarde('parkeren'), dj: veld('dj'),
+      berichtJa: veld('berichtJa'), overnachten: waarde('overnachten'), vervoer: waarde('vervoer'),
+      berichtNee: veld('berichtNee')
+    };
+  }
+
+  form.addEventListener('click', function (e) {
+    var knop = e.target.closest('[data-actie]'); if (!knop) return;
+    var stap = huidige(), actie = knop.dataset.actie;
+    if (actie === 'terug') { historie.pop(); toon(historie[historie.length - 1]); return; }
+    if (!controleer(stap)) return;
+    if (actie === 'volgende') { var n = volgendeStap(stap.dataset.stap); historie.push(n); toon(n); return; }
+    if (actie === 'verzenden') {
+      var melding = stap.querySelector('.melding');
+      form.querySelectorAll('[data-actie="verzenden"]').forEach(function (b) { b.disabled = true; b.textContent = 'Bezig met verzenden…'; });
+      melding.textContent = '';
+      var mislukt = function () {
+        form.querySelectorAll('[data-actie="verzenden"]').forEach(function (b) { b.disabled = false; b.textContent = 'Verzenden'; });
+        melding.textContent = 'Het versturen is niet gelukt. Probeer het nog eens, of mail naar bruiloftroelenaniek@gmail.com.';
+      };
+      fetch(API, {
+        method: 'POST', credentials: 'omit',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ antwoord: verzamel(), basis: location.origin + location.pathname })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res || !res.ok) { mislukt(); return; }
+          document.getElementById('bewerklink').href = res.link;
+          BOOT.code = (res.link.split('bewerk=')[1] || '');
+          toon('klaar');
+        })
+        .catch(mislukt);
+    }
+  });
+
+  // Eerder antwoord invullen (bewerklink)
+  function vulIn(a) {
+    if (!a) return;
+    ['naam', 'email', 'telefoon', 'dieetToelichting', 'dj', 'berichtJa', 'berichtNee'].forEach(function (id) {
+      document.getElementById(id).value = a[id] || '';
+    });
+    ['komt', 'parkeren', 'overnachten', 'vervoer'].forEach(function (naam) {
+      form.querySelectorAll('input[name="' + naam + '"]').forEach(function (i) { i.checked = i.value === a[naam]; });
+      wisZichtbaar(naam);
+    });
+    var anders = [];
+    (a.dieet || []).forEach(function (d) {
+      var i = form.querySelector('input[name="dieet"][value="' + d.replace(/"/g, '\\"') + '"]');
+      if (i) i.checked = true; else anders.push(d);
+    });
+    if (anders.length) { document.getElementById('dieetAndersAan').checked = true; document.getElementById('dieetAnders').value = anders.join(', '); }
+  }
+
+  // Ringen ophalen (en bewaren voor een volgend bezoek)
+  (function () {
+    var img = document.getElementById('ringen');
+    function zet(src) { img.onload = function () { img.style.opacity = 1; }; img.src = src; }
+    var bewaard = null;
+    try { bewaard = localStorage.getItem('ringen-v1'); } catch (e) {}
+    if (bewaard) { zet(bewaard); return; }
+    fetch(API + '?api=ringen', { credentials: 'omit' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ringen) return;
+        zet(d.ringen);
+        try { localStorage.setItem('ringen-v1', d.ringen); } catch (e) {}
+      })
+      .catch(function () {});
+  })();
+
+  var bewerk = new URLSearchParams(location.search).get('bewerk');
+  if (bewerk) {
+    fetch(API + '?api=antwoord&bewerk=' + encodeURIComponent(bewerk), { credentials: 'omit' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d && d.antwoord) { BOOT.code = bewerk; vulIn(d.antwoord); } })
+      .catch(function () {});
+  }
+</script>
+</body>
+</html>
